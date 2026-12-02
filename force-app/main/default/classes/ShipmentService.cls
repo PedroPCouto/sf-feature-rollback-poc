@@ -6,4 +6,11 @@ public with sharing class ShipmentService {
         }
         update shipments;
     }
+
+    public static void assignTrackingNumber(Id shipmentId, String trackingNumber) {
+        if (String.isBlank(trackingNumber)) {
+            throw new IllegalArgumentException('Tracking number is required');
+        }
+        update new Shipment__c(Id = shipmentId, Tracking_Number__c = trackingNumber.trim().toUpperCase());
+    }
 }
