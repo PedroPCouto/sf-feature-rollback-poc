@@ -11,4 +11,13 @@ private class ShipmentServiceTest {
 
         Assert.areEqual('Shipped', [SELECT Status__c FROM Shipment__c WHERE Id = :shipment.Id].Status__c);
     }
+
+    @IsTest
+    static void totalWeightSumsShipments() {
+        Shipment__c a = new Shipment__c(Name = 'W-1', Weight_Kg__c = 2.5);
+        Shipment__c b = new Shipment__c(Name = 'W-2', Weight_Kg__c = 4);
+        insert new List<Shipment__c>{ a, b };
+
+        Assert.areEqual(6.5, ShipmentService.totalWeightKg(new Set<Id>{ a.Id, b.Id }));
+    }
 }
