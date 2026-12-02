@@ -14,4 +14,12 @@ public with sharing class ShipmentService {
         }
         return total;
     }
+
+    public static void markDelivered(Set<Id> shipmentIds) {
+        List<Shipment__c> shipments = [SELECT Id FROM Shipment__c WHERE Id IN :shipmentIds];
+        for (Shipment__c shipment : shipments) {
+            shipment.Status__c = 'Delivered';
+        }
+        update shipments;
+    }
 }
