@@ -5,6 +5,13 @@ on:
   push:
     branches: [master]
     paths: ['force-app/**']
+  # Manual re-run of one squash commit's delta (e.g. after fixing credentials).
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Squash commit to deploy (its parent..it). Empty = HEAD. Use only when master has no newer force-app changes.'
+        required: false
+        default: ''
 
 concurrency:
   group: cd-prod
@@ -16,17 +23,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Check prerequisites
         id: gate
         env:
           SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
+          INPUT_COMMIT: ${{ inputs.commit }}
         run: |
           if [ -z "$SF_AUTH_URL" ]; then
             echo "::notice::SF_AUTH_URL secret not set - skipping deploy."; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if ! git rev-parse -q --verify HEAD~1 >/dev/null; then
+          TARGET="${INPUT_COMMIT:-HEAD}"
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          if ! git rev-parse -q --verify "$TARGET~1" >/dev/null; then
             echo "::notice::First commit - bootstrap the org manually."; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "run=true" >> "$GITHUB_OUTPUT"
@@ -47,10 +57,18 @@ jobs:
         env:
           SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
         run: |
-          printf '%s' "$SF_AUTH_URL" > auth.txt
+          # Strip CR/LF/spaces and a UTF-8 BOM that Windows pipes can add when the secret is set.
+          url=$(printf '%s' "$SF_AUTH_URL" | tr -d '\r\n\t ' | sed '1s/^\xEF\xBB\xBF//')
+          case "$url" in
+            force://*@*) ;;
+            *) echo "::error::SF_AUTH_URL is not an sfdx auth URL (length ${#url}, starts '${url:0:8}'). Re-set it from 'sf org display --verbose --json'."; exit 1 ;;
+          esac
+          printf '%s' "$url" > auth.txt
           sf org login sfdx-url --sfdx-url-file auth.txt --alias prod --set-default
           rm -f auth.txt
 
-      - name: Deploy HEAD~1 -> HEAD
+      - name: Deploy <commit>~1 -> <commit>
         if: steps.gate.outputs.run == 'true'
-        run: bash scripts/ci/deploy-delta.sh deploy HEAD~1 HEAD
+        env:
+          TARGET: ${{ steps.gate.outputs.target }}
+        run: bash scripts/ci/deploy-delta.sh deploy "$TARGET~1" "$TARGET"

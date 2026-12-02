@@ -100,7 +100,13 @@ jobs:
         env:
           SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
         run: |
-          printf '%s' "$SF_AUTH_URL" > auth.txt
+          # Strip CR/LF/spaces and a UTF-8 BOM that Windows pipes can add when the secret is set.
+          url=$(printf '%s' "$SF_AUTH_URL" | tr -d '\r\n\t ' | sed '1s/^\xEF\xBB\xBF//')
+          case "$url" in
+            force://*@*) ;;
+            *) echo "::error::SF_AUTH_URL is not an sfdx auth URL (length ${#url}, starts '${url:0:8}'). Re-set it from 'sf org display --verbose --json'."; exit 1 ;;
+          esac
+          printf '%s' "$url" > auth.txt
           sf org login sfdx-url --sfdx-url-file auth.txt --alias prod --set-default
           rm -f auth.txt
           set -o pipefail
