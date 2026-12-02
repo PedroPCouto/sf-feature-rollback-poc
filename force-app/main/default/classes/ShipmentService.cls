@@ -6,4 +6,16 @@ public with sharing class ShipmentService {
         }
         update shipments;
     }
+
+    public static void assignTrackingNumber(Id shipmentId, String trackingNumber) {
+        if (String.isBlank(trackingNumber)) {
+            throw new IllegalArgumentException('Tracking number is required');
+        }
+        update new Shipment__c(Id = shipmentId, Tracking_Number__c = trackingNumber.trim().toUpperCase());
+    }
+
+    public static Integer getSlaDays(Id shipmentId) {
+        Shipment__c shipment = [SELECT Priority__c FROM Shipment__c WHERE Id = :shipmentId];
+        return ShipmentSlaCalculator.slaDays(shipment.Priority__c);
+    }
 }
