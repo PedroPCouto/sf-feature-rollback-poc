@@ -20,4 +20,14 @@ private class ShipmentServiceTest {
 
         Assert.areEqual(6.5, ShipmentService.totalWeightKg(new Set<Id>{ a.Id, b.Id }));
     }
+
+    @IsTest
+    static void markDeliveredSetsStatus() {
+        Shipment__c shipment = new Shipment__c(Name = 'D-1', Status__c = 'Shipped');
+        insert shipment;
+
+        ShipmentService.markDelivered(new Set<Id>{ shipment.Id });
+
+        Assert.areEqual('Delivered', [SELECT Status__c FROM Shipment__c WHERE Id = :shipment.Id].Status__c);
+    }
 }

@@ -1,0 +1,25 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-206",
+  "title": "Mark shipments delivered",
+  "description": "The service can mark shipments as Delivered.",
+  "owner": "team-logistics",
+  "dependsOn": [],
+  "components": [
+    {
+      "type": "ApexClass",
+      "name": "ShipmentService",
+      "file": "force-app/main/default/classes/ShipmentService.cls",
+      "action": "modified",
+      "changes": "Added method markDelivered(Set<Id>) that sets Status__c to 'Delivered'."
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentServiceTest",
+      "file": "force-app/main/default/classes/ShipmentServiceTest.cls",
+      "action": "modified",
+      "changes": "Added test method markDeliveredSetsStatus."
+    }
+  ],
+  "rollbackNotes": "None."
+}
