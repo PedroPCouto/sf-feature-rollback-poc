@@ -12,9 +12,9 @@ on:
         type: boolean
         default: false
       validate_in_org:
-        description: Run a check-only deploy of the rollback against production before opening the PR
+        description: Run a check-only deploy of the rollback against production before opening the PR (needs the SF_AUTH_URL secret)
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -31,7 +31,13 @@ jobs:
     timeout-minutes: 45
     env:
       FEATURE: ${{ inputs.feature }}
+      # The org check runs only when asked for AND the repo has an org login.
+      VALIDATE_IN_ORG: ${{ inputs.validate_in_org && secrets.SF_AUTH_URL != '' }}
     steps:
+      - name: Org check status
+        if: inputs.validate_in_org && env.VALIDATE_IN_ORG != 'true'
+        run: echo "::warning::validate_in_org was on, but the SF_AUTH_URL secret is not set. Skipping the check-only deploy; validate the rollback branch locally with scripts/ci/deploy-delta.sh validate."
+
       - uses: actions/checkout@v4
         with:
           ref: master
@@ -90,13 +96,13 @@ jobs:
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
 
       - name: Install Salesforce CLI and sfdx-git-delta
-        if: inputs.validate_in_org
+        if: env.VALIDATE_IN_ORG == 'true'
         run: |
           npm install --global @salesforce/cli
           echo y | sf plugins install sfdx-git-delta
 
       - name: Check-only deploy of the rollback against production
-        if: inputs.validate_in_org
+        if: env.VALIDATE_IN_ORG == 'true'
         env:
           SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
         run: |
@@ -117,7 +123,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ steps.commit.outputs.branch }}
           FEATURES: ${{ steps.plan.outputs.features }}
-          VALIDATED: ${{ inputs.validate_in_org }}
+          VALIDATED: ${{ env.VALIDATE_IN_ORG }}
         run: |
           git push origin "$BRANCH"
           {
