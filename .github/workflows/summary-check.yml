@@ -13,14 +13,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Check features/<id>.json
         env:
           HEAD_REF: ${{ github.head_ref }}
-          BASE_REF: ${{ github.base_ref }}
-        run: node scripts/check-summary.mjs "${HEAD_REF#feature/}" "origin/${BASE_REF}"
+          # Compare with the base the PR was opened/updated against, not the live branch:
+          # a run that starts after the PR was merged would otherwise see no changes.
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-summary.mjs "${HEAD_REF#feature/}" "$BASE_SHA"
 
   release-id:
     name: Release bumps release.json
@@ -30,9 +33,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
       - name: release.json must change
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --quiet origin/master...HEAD -- release.json; then
+          if git diff --quiet "$BASE_SHA"...HEAD -- release.json; then
             echo "::error::A release must update release.json with its id. The rollback action uses it to know which features are in the current release."
             exit 1
           fi
