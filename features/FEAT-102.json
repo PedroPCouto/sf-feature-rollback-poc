@@ -43,5 +43,12 @@
     }
   ],
   "dataImpact": "Rolling back deletes Tracking_Number__c and its values (recoverable from the recycle bin for 15 days).",
-  "rollbackNotes": "Integration user writes this field through ShipmentService.assignTrackingNumber; disable the carrier sync before rolling back."
+  "rollbackNotes": "Integration user writes this field through ShipmentService.assignTrackingNumber; disable the carrier sync before rolling back.",
+  "rollback": {
+    "date": "2026-12-02T19:02:41.047Z",
+    "release": "2026.12.R1",
+    "requestedFeature": "FEAT-102",
+    "cascade": false,
+    "run": "https://github.com/PedroPCouto/sf-feature-rollback-poc/actions/runs/46946603041"
+  }
 }
