@@ -34,4 +34,12 @@ private class ShipmentServiceTest {
             Assert.isTrue(e.getMessage().contains('required'));
         }
     }
+
+    @IsTest
+    static void getSlaDaysUsesPriority() {
+        Shipment__c shipment = new Shipment__c(Name = 'S-4', Priority__c = 'High');
+        insert shipment;
+
+        Assert.areEqual(1, ShipmentService.getSlaDays(shipment.Id));
+    }
 }
