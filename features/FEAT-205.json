@@ -31,5 +31,12 @@
       "action": "created"
     }
   ],
-  "rollbackNotes": "None."
+  "rollbackNotes": "None.",
+  "rollback": {
+    "date": "2026-12-02T21:13:47.226Z",
+    "release": "2026.12.R2",
+    "requestedFeature": "FEAT-205",
+    "cascade": false,
+    "run": "https://github.com/PedroPCouto/sf-feature-rollback-poc/actions/runs/46972014757"
+  }
 }
