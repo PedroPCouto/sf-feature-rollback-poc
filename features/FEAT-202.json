@@ -1,0 +1,46 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-202",
+  "title": "Package weight",
+  "description": "Shipments record their weight in kilograms, and the service can sum the weight of several shipments.",
+  "owner": "team-logistics",
+  "dependsOn": [],
+  "components": [
+    {
+      "type": "CustomField",
+      "name": "Shipment__c.Weight_Kg__c",
+      "file": "force-app/main/default/objects/Shipment__c/fields/Weight_Kg__c.field-meta.xml",
+      "action": "created"
+    },
+    {
+      "type": "Layout",
+      "name": "Shipment__c-Shipment Layout",
+      "file": "force-app/main/default/layouts/Shipment__c-Shipment Layout.layout-meta.xml",
+      "action": "modified",
+      "changes": "Added Weight_Kg__c (Edit) to the right column of 'Information', directly after OwnerId."
+    },
+    {
+      "type": "PermissionSet",
+      "name": "Shipment_User",
+      "file": "force-app/main/default/permissionsets/Shipment_User.permissionset-meta.xml",
+      "action": "modified",
+      "changes": "Added fieldPermissions for Shipment__c.Weight_Kg__c (readable, editable)."
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentService",
+      "file": "force-app/main/default/classes/ShipmentService.cls",
+      "action": "modified",
+      "changes": "Added method totalWeightKg(Set<Id>) that sums Weight_Kg__c."
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentServiceTest",
+      "file": "force-app/main/default/classes/ShipmentServiceTest.cls",
+      "action": "modified",
+      "changes": "Added test method totalWeightSumsShipments."
+    }
+  ],
+  "dataImpact": "Rolling back deletes Weight_Kg__c and its values (recycle bin for 15 days).",
+  "rollbackNotes": "None."
+}

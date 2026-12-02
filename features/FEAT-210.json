@@ -1,0 +1,35 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-210",
+  "title": "Carrier tracking links",
+  "description": "Builds the public tracking URL for a carrier and tracking number.",
+  "owner": "team-logistics",
+  "dependsOn": [],
+  "components": [
+    {
+      "type": "ApexClass",
+      "name": "CarrierTrackingUrl",
+      "file": "force-app/main/default/classes/CarrierTrackingUrl.cls",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "CarrierTrackingUrl",
+      "file": "force-app/main/default/classes/CarrierTrackingUrl.cls-meta.xml",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "CarrierTrackingUrlTest",
+      "file": "force-app/main/default/classes/CarrierTrackingUrlTest.cls",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "CarrierTrackingUrlTest",
+      "file": "force-app/main/default/classes/CarrierTrackingUrlTest.cls-meta.xml",
+      "action": "created"
+    }
+  ],
+  "rollbackNotes": "None."
+}

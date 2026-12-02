@@ -1,0 +1,35 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-205",
+  "title": "Shipping label formatter",
+  "description": "Formats the text printed on shipping labels.",
+  "owner": "team-logistics",
+  "dependsOn": [],
+  "components": [
+    {
+      "type": "ApexClass",
+      "name": "ShipmentLabelFormatter",
+      "file": "force-app/main/default/classes/ShipmentLabelFormatter.cls",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentLabelFormatter",
+      "file": "force-app/main/default/classes/ShipmentLabelFormatter.cls-meta.xml",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentLabelFormatterTest",
+      "file": "force-app/main/default/classes/ShipmentLabelFormatterTest.cls",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentLabelFormatterTest",
+      "file": "force-app/main/default/classes/ShipmentLabelFormatterTest.cls-meta.xml",
+      "action": "created"
+    }
+  ],
+  "rollbackNotes": "None."
+}

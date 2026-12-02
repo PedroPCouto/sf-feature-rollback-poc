@@ -1,0 +1,22 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-209",
+  "title": "Weight must be positive",
+  "description": "A validation rule stops users from saving a shipment with a weight of zero or less.",
+  "owner": "team-logistics",
+  "dependsOn": [
+    {
+      "feature": "FEAT-202",
+      "reason": "The validation rule checks Shipment__c.Weight_Kg__c, created by FEAT-202."
+    }
+  ],
+  "components": [
+    {
+      "type": "ValidationRule",
+      "name": "Shipment__c.Weight_Must_Be_Positive",
+      "file": "force-app/main/default/objects/Shipment__c/validationRules/Weight_Must_Be_Positive.validationRule-meta.xml",
+      "action": "created"
+    }
+  ],
+  "rollbackNotes": "None."
+}

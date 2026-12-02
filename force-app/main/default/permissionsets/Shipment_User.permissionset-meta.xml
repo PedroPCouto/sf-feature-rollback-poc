@@ -4,7 +4,31 @@
         <apexClass>ShipmentService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>ShippingCostCalculator</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <description>Day-to-day access for logistics users working with shipments.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Shipment__c.Delivery_Notes__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Shipment__c.Expected_Delivery__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Shipment__c.Express__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Shipment__c.Insured__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Shipment__c.Priority__c</field>
@@ -13,6 +37,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Shipment__c.Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Shipment__c.Weight_Kg__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
