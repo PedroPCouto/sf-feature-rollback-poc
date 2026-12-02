@@ -26,4 +26,8 @@
         <object>Shipment__c</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
+    <tabSettings>
+        <tab>Shipment__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
 </PermissionSet>
