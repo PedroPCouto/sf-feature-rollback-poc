@@ -47,5 +47,12 @@
     }
   ],
   "dataImpact": "Rolling back deletes Express__c and its values (recycle bin for 15 days).",
-  "rollbackNotes": "None."
+  "rollbackNotes": "None.",
+  "rollback": {
+    "date": "2026-12-02T21:25:02.522Z",
+    "release": "2026.12.R2",
+    "requestedFeature": "FEAT-204",
+    "cascade": false,
+    "run": "https://github.com/PedroPCouto/sf-feature-rollback-poc/actions/runs/46973815460"
+  }
 }
