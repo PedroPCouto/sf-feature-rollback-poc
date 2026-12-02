@@ -1,0 +1,7 @@
+node_modules/
+.sf/
+.sfdx/
+.delta/
+rollback-work/
+*.log
+auth.txt

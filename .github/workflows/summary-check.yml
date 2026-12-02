@@ -1,0 +1,38 @@
+name: Feature summary check
+
+on:
+  pull_request:
+    branches: ['release/**', 'master']
+
+jobs:
+  feature-summary:
+    name: Summary matches metadata
+    if: startsWith(github.head_ref, 'feature/') && startsWith(github.base_ref, 'release/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check features/<id>.json
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/check-summary.mjs "${HEAD_REF#feature/}" "origin/${BASE_REF}"
+
+  release-id:
+    name: Release bumps release.json
+    if: startsWith(github.head_ref, 'release/') && github.base_ref == 'master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: release.json must change
+        run: |
+          if git diff --quiet origin/master...HEAD -- release.json; then
+            echo "::error::A release must update release.json with its id. The rollback action uses it to know which features are in the current release."
+            exit 1
+          fi

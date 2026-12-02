@@ -1,0 +1,13 @@
+{
+  "name": "sf-feature-rollback-poc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "rollback:plan": "node scripts/rollback/plan.mjs",
+    "rollback:validate": "node scripts/rollback/validate.mjs",
+    "check:summary": "node scripts/check-summary.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0"
+  }
+}

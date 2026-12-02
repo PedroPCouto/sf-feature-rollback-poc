@@ -1,0 +1,143 @@
+name: Feature rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      feature:
+        description: Feature id to roll back (e.g. FEAT-102). Must be in the current release.
+        required: true
+        type: string
+      cascade:
+        description: Also roll back features of this release that depend on it
+        type: boolean
+        default: false
+      validate_in_org:
+        description: Run a check-only deploy of the rollback against production before opening the PR
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write   # OIDC -> AWS role for Bedrock
+
+concurrency:
+  group: feature-rollback
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      FEATURE: ${{ inputs.feature }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci
+
+      - name: Plan (deterministic)
+        id: plan
+        env:
+          CASCADE: ${{ inputs.cascade && '--cascade' || '' }}
+        run: node scripts/rollback/plan.mjs "$FEATURE" $CASCADE
+
+      - name: AWS credentials for Bedrock
+        if: steps.plan.outputs.ai_tasks != '0'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_BEDROCK_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Surgical rollback of shared files (Claude Code + sf-feature-rollback skill)
+        if: steps.plan.outputs.ai_tasks != '0'
+        env:
+          CLAUDE_CODE_USE_BEDROCK: '1'
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          ANTHROPIC_MODEL: ${{ vars.BEDROCK_MODEL_ID }}
+          ANTHROPIC_DEFAULT_HAIKU_MODEL: ${{ vars.BEDROCK_SMALL_MODEL_ID || vars.BEDROCK_MODEL_ID }}
+        run: |
+          npm install --global @anthropic-ai/claude-code
+          claude -p "Use the sf-feature-rollback skill to finish the rollback described in rollback-work/plan.json. Write rollback-work/ai-result.json and rollback-work/ai-report.md." \
+            --allowedTools "Skill,Read,Glob,Grep,Edit,Write" \
+            --permission-mode acceptEdits \
+            --max-turns 60 \
+            --output-format json > rollback-work/claude-run.json
+          node -e "const r=require('./rollback-work/claude-run.json'); console.log('turns:', r.num_turns, 'cost_usd:', r.total_cost_usd, 'duration_ms:', r.duration_ms)"
+
+      - name: Guardrails (deterministic)
+        run: node scripts/rollback/validate.mjs
+
+      - name: Commit on a rollback branch
+        id: commit
+        env:
+          FEATURES: ${{ steps.plan.outputs.features }}
+        run: |
+          BRANCH="rollback/${FEATURE}-${GITHUB_RUN_ID}"
+          RELEASE_ID=$(node -p "require('./release.json').id")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add -A force-app features
+          git commit -m "rollback(${FEATURES}): remove from release ${RELEASE_ID}"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Install Salesforce CLI and sfdx-git-delta
+        if: inputs.validate_in_org
+        run: |
+          npm install --global @salesforce/cli
+          echo y | sf plugins install sfdx-git-delta
+
+      - name: Check-only deploy of the rollback against production
+        if: inputs.validate_in_org
+        env:
+          SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
+        run: |
+          printf '%s' "$SF_AUTH_URL" > auth.txt
+          sf org login sfdx-url --sfdx-url-file auth.txt --alias prod --set-default
+          rm -f auth.txt
+          set -o pipefail
+          bash scripts/ci/deploy-delta.sh validate HEAD~1 HEAD 2>&1 | tee rollback-work/org-validation.log
+
+      - name: Open pull request to master
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.commit.outputs.branch }}
+          FEATURES: ${{ steps.plan.outputs.features }}
+          VALIDATED: ${{ inputs.validate_in_org }}
+        run: |
+          git push origin "$BRANCH"
+          {
+            cat rollback-work/report.md
+            echo
+            if [ -f rollback-work/ai-report.md ]; then echo "### AI changes to shared files"; echo; cat rollback-work/ai-report.md; echo; fi
+            cat rollback-work/validation.md
+            echo
+            if [ "$VALIDATED" = "true" ]; then echo "### Org validation"; echo; echo "Check-only deploy passed against production."; echo; fi
+            echo "Merging this PR (squash) lets the normal CD deploy the rollback as HEAD~1 -> HEAD."
+            echo
+            echo "_Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}_"
+          } > rollback-work/pr-body.md
+          cat rollback-work/pr-body.md >> "$GITHUB_STEP_SUMMARY"
+          # Needs "Allow GitHub Actions to create and approve pull requests" in repo settings.
+          # Without it, link the compare page and let a human open the PR.
+          if ! gh pr create --base master --head "$BRANCH" --title "Rollback ${FEATURES}" --body-file rollback-work/pr-body.md; then
+            URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/master...${BRANCH}?expand=1"
+            echo "::notice::Could not open the PR automatically. Open it here: $URL"
+            printf '\n**Open the PR:** %s\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Keep rollback artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rollback-work
+          path: rollback-work/
+          include-hidden-files: true
