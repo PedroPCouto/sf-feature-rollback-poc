@@ -6,4 +6,9 @@ public with sharing class ShipmentService {
         }
         update shipments;
     }
+
+    public static Integer getSlaDays(Id shipmentId) {
+        Shipment__c shipment = [SELECT Priority__c FROM Shipment__c WHERE Id = :shipmentId];
+        return ShipmentSlaCalculator.slaDays(shipment.Priority__c);
+    }
 }

@@ -1,0 +1,64 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-103",
+  "title": "Priority-based SLA",
+  "description": "Compute the delivery SLA in days from the shipment priority.",
+  "owner": "team-logistics",
+  "dependsOn": [
+    {
+      "feature": "FEAT-101",
+      "reason": "ShipmentService.getSlaDays queries Shipment__c.Priority__c and the test inserts Priority__c = 'High'."
+    }
+  ],
+  "components": [
+    {
+      "type": "ApexClass",
+      "name": "ShipmentSlaCalculator",
+      "file": "force-app/main/default/classes/ShipmentSlaCalculator.cls",
+      "action": "created",
+      "changes": "New class mapping priority to SLA days."
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentSlaCalculator",
+      "file": "force-app/main/default/classes/ShipmentSlaCalculator.cls-meta.xml",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentSlaCalculatorTest",
+      "file": "force-app/main/default/classes/ShipmentSlaCalculatorTest.cls",
+      "action": "created",
+      "changes": "Unit test for ShipmentSlaCalculator."
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentSlaCalculatorTest",
+      "file": "force-app/main/default/classes/ShipmentSlaCalculatorTest.cls-meta.xml",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentService",
+      "file": "force-app/main/default/classes/ShipmentService.cls",
+      "action": "modified",
+      "changes": "Added public static method getSlaDays(Id) that delegates to ShipmentSlaCalculator. No other method changed."
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentServiceTest",
+      "file": "force-app/main/default/classes/ShipmentServiceTest.cls",
+      "action": "modified",
+      "changes": "Added test method getSlaDaysUsesPriority."
+    },
+    {
+      "type": "PermissionSet",
+      "name": "Shipment_User",
+      "file": "force-app/main/default/permissionsets/Shipment_User.permissionset-meta.xml",
+      "action": "modified",
+      "changes": "Added classAccesses for ShipmentSlaCalculator (enabled)."
+    }
+  ],
+  "dataImpact": "None. Logic only.",
+  "rollbackNotes": "None."
+}

@@ -11,4 +11,12 @@ private class ShipmentServiceTest {
 
         Assert.areEqual('Shipped', [SELECT Status__c FROM Shipment__c WHERE Id = :shipment.Id].Status__c);
     }
+
+    @IsTest
+    static void getSlaDaysUsesPriority() {
+        Shipment__c shipment = new Shipment__c(Name = 'S-4', Priority__c = 'High');
+        insert shipment;
+
+        Assert.areEqual(1, ShipmentService.getSlaDays(shipment.Id));
+    }
 }
