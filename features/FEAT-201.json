@@ -1,0 +1,32 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-201",
+  "title": "Delivery notes",
+  "description": "Drivers and dispatchers can write free-text delivery instructions on a shipment.",
+  "owner": "team-logistics",
+  "dependsOn": [],
+  "components": [
+    {
+      "type": "CustomField",
+      "name": "Shipment__c.Delivery_Notes__c",
+      "file": "force-app/main/default/objects/Shipment__c/fields/Delivery_Notes__c.field-meta.xml",
+      "action": "created"
+    },
+    {
+      "type": "Layout",
+      "name": "Shipment__c-Shipment Layout",
+      "file": "force-app/main/default/layouts/Shipment__c-Shipment Layout.layout-meta.xml",
+      "action": "modified",
+      "changes": "Added Delivery_Notes__c (Edit) to the left column of 'Information', directly after Priority__c."
+    },
+    {
+      "type": "PermissionSet",
+      "name": "Shipment_User",
+      "file": "force-app/main/default/permissionsets/Shipment_User.permissionset-meta.xml",
+      "action": "modified",
+      "changes": "Added fieldPermissions for Shipment__c.Delivery_Notes__c (readable, editable)."
+    }
+  ],
+  "dataImpact": "Rolling back deletes Delivery_Notes__c and its values (recycle bin for 15 days).",
+  "rollbackNotes": "None."
+}
