@@ -1,0 +1,51 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-204",
+  "title": "Express shipping surcharge",
+  "description": "Shipments can be flagged as express; express shipments cost a fixed surcharge on top of the normal cost.",
+  "owner": "team-logistics",
+  "dependsOn": [
+    {
+      "feature": "FEAT-203",
+      "reason": "Adds the express surcharge inside ShippingCostCalculator.costFor, created by FEAT-203."
+    }
+  ],
+  "components": [
+    {
+      "type": "CustomField",
+      "name": "Shipment__c.Express__c",
+      "file": "force-app/main/default/objects/Shipment__c/fields/Express__c.field-meta.xml",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShippingCostCalculator",
+      "file": "force-app/main/default/classes/ShippingCostCalculator.cls",
+      "action": "modified",
+      "changes": "Added constant EXPRESS_SURCHARGE = 15.00 and, in costFor, an if-block that adds it when Express__c is true."
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShippingCostCalculatorTest",
+      "file": "force-app/main/default/classes/ShippingCostCalculatorTest.cls",
+      "action": "modified",
+      "changes": "Added test method expressAddsSurcharge."
+    },
+    {
+      "type": "Layout",
+      "name": "Shipment__c-Shipment Layout",
+      "file": "force-app/main/default/layouts/Shipment__c-Shipment Layout.layout-meta.xml",
+      "action": "modified",
+      "changes": "Added Express__c (Edit) to the right column of 'Information', directly after Weight_Kg__c."
+    },
+    {
+      "type": "PermissionSet",
+      "name": "Shipment_User",
+      "file": "force-app/main/default/permissionsets/Shipment_User.permissionset-meta.xml",
+      "action": "modified",
+      "changes": "Added fieldPermissions for Shipment__c.Express__c (readable, editable)."
+    }
+  ],
+  "dataImpact": "Rolling back deletes Express__c and its values (recycle bin for 15 days).",
+  "rollbackNotes": "None."
+}

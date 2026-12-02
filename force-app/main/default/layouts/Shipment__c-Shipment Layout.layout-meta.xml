@@ -32,6 +32,10 @@
                 <behavior>Edit</behavior>
                 <field>Weight_Kg__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Express__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>
