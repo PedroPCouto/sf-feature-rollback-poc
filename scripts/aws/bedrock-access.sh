@@ -42,6 +42,8 @@ case "$ACTION" in
     PREFIX=$(gh api "repos/${REPO}/actions/oidc/customization/sub" --jq '.sub_claim_prefix // empty' 2>/dev/null || true)
     PREFIX="${PREFIX:-repo:${REPO}}"
     TMP=$(mktemp -d)
+    # On Windows (Git Bash) the AWS CLI can't open /tmp/...; give it a Windows path.
+    command -v cygpath >/dev/null 2>&1 && TMP=$(cygpath -m "$TMP")
     cat > "$TMP/trust.json" <<EOF
 {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Federated":"${PROVIDER_ARN}"},
  "Action":"sts:AssumeRoleWithWebIdentity",
