@@ -59,6 +59,17 @@ Scenarios to run:
 
 Each AI result is compared against the "ground truth": the same release built without that feature.
 
+## Results (2026-12-02, Claude Opus 4.6 on Bedrock, GitHub Actions)
+
+| Scenario | Outcome | vs ground truth | Check-only deploy | AI cost |
+|---|---|---|---|---|
+| FEAT-102 alone ([#5](https://github.com/PedroPCouto/sf-feature-rollback-poc/pull/5), merged + deployed) | field deleted deterministically; AI edited service, test, layout, perm set | all files identical; the two Apex files (where `git merge-file` conflicts) checked by diff | ✅ | $0.47, 43 s, 25 turns |
+| FEAT-101 alone | refused: FEAT-103 depends on it | as designed | – | – |
+| FEAT-101 cascade (after 102) | 101 + 103 removed; no AI needed (102 already rolled back, so every shared file had no live owner) | `force-app` identical to baseline | ✅ | – |
+| FEAT-103 alone, second rollback ([#6](https://github.com/PedroPCouto/sf-feature-rollback-poc/pull/6), merged + deployed) | 6 files deterministic; AI edited only the perm set | identical to baseline + FEAT-101 | ✅ | $0.36, 42 s, 14 turns |
+
+Ground truth note: a feature branch that merged the release to resolve conflicts (FEAT-103 here) contains other features' code, so build ground truth from the release's squash commits, not from feature-branch tips.
+
 ## Setup
 
 | What | Where |
@@ -67,6 +78,13 @@ Each AI result is compared against the "ground truth": the same release built wi
 | `AWS_BEDROCK_ROLE_ARN` (variable) | IAM role trusted by this repo through GitHub OIDC, allowed to invoke the Bedrock model |
 | `AWS_REGION` (variable) | Bedrock region |
 | `BEDROCK_MODEL_ID` (variable) | Bedrock model id / inference profile for Claude |
+| `BEDROCK_SMALL_MODEL_ID` (variable, optional) | Bedrock id for Claude Code's small/fast model |
+
+Gotchas found while setting it up:
+- **GitHub OIDC subject.** Repos with immutable subjects send `repo:<owner>@<owner-id>/<repo>@<repo-id>:ref:...`. Check `gh api repos/<owner>/<repo>/actions/oidc/customization/sub` and match that in the role's trust policy.
+- **Bedrock + Anthropic.** The account must submit the Anthropic use case form once (`aws bedrock put-use-case-for-model-access`, or the console when first using a Claude model). Model availability differs per account; test with `aws bedrock-runtime converse` before choosing `BEDROCK_MODEL_ID`.
+- **`SF_AUTH_URL`.** Recent Salesforce CLI versions print `sfdxAuthUrl` as `[REDACTED]`, so for CI prefer JWT login with a connected app / External Client App. In this PoC the org deploys (CD and check-only) were run locally with `scripts/ci/deploy-delta.sh` and the action ran with `validate_in_org=false`.
+- **PR creation.** Without "Allow GitHub Actions to create and approve pull requests", the action prints a compare link instead of opening the PR.
 
 ## Running the planner locally
 
