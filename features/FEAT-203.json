@@ -1,0 +1,47 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-203",
+  "title": "Shipping cost calculator",
+  "description": "Calculates the shipping cost of a shipment: a base fee plus a price per kilogram.",
+  "owner": "team-logistics",
+  "dependsOn": [
+    {
+      "feature": "FEAT-202",
+      "reason": "ShippingCostCalculator reads Shipment__c.Weight_Kg__c, created by FEAT-202."
+    }
+  ],
+  "components": [
+    {
+      "type": "ApexClass",
+      "name": "ShippingCostCalculator",
+      "file": "force-app/main/default/classes/ShippingCostCalculator.cls",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShippingCostCalculator",
+      "file": "force-app/main/default/classes/ShippingCostCalculator.cls-meta.xml",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShippingCostCalculatorTest",
+      "file": "force-app/main/default/classes/ShippingCostCalculatorTest.cls",
+      "action": "created"
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShippingCostCalculatorTest",
+      "file": "force-app/main/default/classes/ShippingCostCalculatorTest.cls-meta.xml",
+      "action": "created"
+    },
+    {
+      "type": "PermissionSet",
+      "name": "Shipment_User",
+      "file": "force-app/main/default/permissionsets/Shipment_User.permissionset-meta.xml",
+      "action": "modified",
+      "changes": "Added classAccesses for ShippingCostCalculator (enabled)."
+    }
+  ],
+  "rollbackNotes": "None."
+}
