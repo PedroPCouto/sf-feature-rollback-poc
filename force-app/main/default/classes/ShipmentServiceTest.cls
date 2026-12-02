@@ -30,4 +30,17 @@ private class ShipmentServiceTest {
 
         Assert.areEqual('Delivered', [SELECT Status__c FROM Shipment__c WHERE Id = :shipment.Id].Status__c);
     }
+
+    @IsTest
+    static void findDelayedReturnsLateShipments() {
+        insert new List<Shipment__c>{
+            new Shipment__c(Name = 'L-1', Status__c = 'Shipped', Expected_Delivery__c = Date.today().addDays(-2)),
+            new Shipment__c(Name = 'L-2', Status__c = 'Shipped', Expected_Delivery__c = Date.today().addDays(3))
+        };
+
+        List<Shipment__c> delayed = ShipmentService.findDelayed();
+
+        Assert.areEqual(1, delayed.size());
+        Assert.areEqual('L-1', delayed[0].Name);
+    }
 }

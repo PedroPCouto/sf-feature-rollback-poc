@@ -22,4 +22,12 @@ public with sharing class ShipmentService {
         }
         update shipments;
     }
+
+    public static List<Shipment__c> findDelayed() {
+        return [
+            SELECT Id, Name, Expected_Delivery__c
+            FROM Shipment__c
+            WHERE Expected_Delivery__c < TODAY AND Status__c != 'Delivered'
+        ];
+    }
 }
