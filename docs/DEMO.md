@@ -21,6 +21,10 @@ unless you merge it. So you can run each scenario as often as you like and close
 
 Dependency chain: FEAT-204 → FEAT-203 → FEAT-202 ← FEAT-209.
 
+Run the scenarios in this order: 1 clean, 2 same file, 3 dependencies. If you merge the PRs to show
+the org, the dependency cascade must come last, because it would also remove FEAT-204.
+The slides for the demo are generated outside the repo (they contain the logins).
+
 ## Before the demo (about 5 minutes)
 
 1. Log in to AWS: `aws sso login --sso-session PedroPaivaSession`.
@@ -46,23 +50,7 @@ Dependency chain: FEAT-204 → FEAT-203 → FEAT-202 ← FEAT-209.
   - the PR diff: the two classes disappear, plus a `rollback` note in `features/FEAT-205.json`.
 - **Point to make:** most rollbacks are like this. The summaries let a plain script do them.
 
-## Scenario 2: rollback with dependencies (FEAT-202)
-
-*Story:* the weight field was a mistake.
-
-1. Run with `feature = FEAT-202`, `cascade = false`.
-   - It **fails on purpose**. The log names FEAT-203 and FEAT-209 and quotes *why* each depends on
-     FEAT-202. The reasons come from their summaries.
-   - Also try `FEAT-203` alone: refused because FEAT-204 depends on it.
-2. Run again with `feature = FEAT-202`, `cascade = true`.
-   - The plan rolls back **FEAT-202, 203, 204 and 209** together.
-   - The script deletes 7 files: the calculator classes, both fields and the validation rule.
-   - The AI gets 4 shared files and keeps FEAT-201, 206, 207 and 208 inside them.
-- **What to show:** the PR diff. `ShipmentService` loses only `totalWeightKg`; `markDelivered` and
-  `findDelayed` stay. The layout loses Weight and Express; Delivery Notes, Expected Delivery and
-  Insured stay.
-
-## Scenario 3: two features in the same file (FEAT-204)
+## Scenario 2: two features in the same file (FEAT-204)
 
 *Story:* express pricing must go, but the cost calculator stays.
 
@@ -75,8 +63,25 @@ Dependency chain: FEAT-204 → FEAT-203 → FEAT-202 ← FEAT-209.
 - **Point to make:** `git revert` of FEAT-204's commit **conflicts** in the layout and the perm set,
   because neighbouring lines belong to other features. The summaries tell the AI which lines are
   whose.
+- Before this run, try `FEAT-203` alone: refused because FEAT-204 depends on it.
 - **Code-only alternative:** FEAT-206 (`markDelivered`, between FEAT-202's and FEAT-207's methods
   in `ShipmentService`; `git revert` conflicts there too).
+
+## Scenario 3: rollback with dependencies (FEAT-202)
+
+*Story:* the weight field was a mistake.
+
+1. Run with `feature = FEAT-202`, `cascade = false`.
+   - It **fails on purpose**. The log names FEAT-203 and FEAT-209 and quotes *why* each depends on
+     FEAT-202. The reasons come from their summaries.
+2. Run again with `feature = FEAT-202`, `cascade = true`.
+   - The plan rolls back **FEAT-202, 203 and 209** together (FEAT-204 is already rolled back in
+     scenario 2; run before it, the cascade would include FEAT-204 too).
+   - The script deletes the calculator classes, the Weight field and the validation rule.
+   - The AI gets 4 shared files and keeps FEAT-201, 206, 207 and 208 inside them.
+- **What to show:** the PR diff. `ShipmentService` loses only `totalWeightKg`; `markDelivered` and
+  `findDelayed` stay. The layout loses Weight; Delivery Notes, Expected Delivery and
+  Insured stay.
 
 ## Showing the result in the org (optional)
 
