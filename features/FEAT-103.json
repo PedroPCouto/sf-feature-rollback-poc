@@ -60,5 +60,12 @@
     }
   ],
   "dataImpact": "None. Logic only.",
-  "rollbackNotes": "None."
+  "rollbackNotes": "None.",
+  "rollback": {
+    "date": "2026-12-02T19:13:38.874Z",
+    "release": "2026.12.R1",
+    "requestedFeature": "FEAT-103",
+    "cascade": false,
+    "run": "https://github.com/PedroPCouto/sf-feature-rollback-poc/actions/runs/46948960245"
+  }
 }
