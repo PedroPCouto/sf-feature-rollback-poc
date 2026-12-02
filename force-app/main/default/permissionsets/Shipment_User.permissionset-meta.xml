@@ -7,6 +7,11 @@
     <description>Day-to-day access for logistics users working with shipments.</description>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Shipment__c.Priority__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Shipment__c.Status__c</field>
         <readable>true</readable>
     </fieldPermissions>
