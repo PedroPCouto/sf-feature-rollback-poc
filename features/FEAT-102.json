@@ -1,0 +1,47 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-102",
+  "title": "Shipment tracking number",
+  "description": "Store the carrier tracking number on the shipment, normalised to upper case.",
+  "owner": "team-integrations",
+  "dependsOn": [],
+  "components": [
+    {
+      "type": "CustomField",
+      "name": "Shipment__c.Tracking_Number__c",
+      "file": "force-app/main/default/objects/Shipment__c/fields/Tracking_Number__c.field-meta.xml",
+      "action": "created",
+      "changes": "New Text(40) field."
+    },
+    {
+      "type": "Layout",
+      "name": "Shipment__c-Shipment Layout",
+      "file": "force-app/main/default/layouts/Shipment__c-Shipment Layout.layout-meta.xml",
+      "action": "modified",
+      "changes": "Added Tracking_Number__c (behavior Edit) to the right column of the 'Information' section, after OwnerId."
+    },
+    {
+      "type": "PermissionSet",
+      "name": "Shipment_User",
+      "file": "force-app/main/default/permissionsets/Shipment_User.permissionset-meta.xml",
+      "action": "modified",
+      "changes": "Added fieldPermissions for Shipment__c.Tracking_Number__c (readable and editable)."
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentService",
+      "file": "force-app/main/default/classes/ShipmentService.cls",
+      "action": "modified",
+      "changes": "Added public static method assignTrackingNumber(Id, String). No other method changed."
+    },
+    {
+      "type": "ApexClass",
+      "name": "ShipmentServiceTest",
+      "file": "force-app/main/default/classes/ShipmentServiceTest.cls",
+      "action": "modified",
+      "changes": "Added test methods assignTrackingNumberNormalizesValue and assignTrackingNumberRejectsBlank."
+    }
+  ],
+  "dataImpact": "Rolling back deletes Tracking_Number__c and its values (recoverable from the recycle bin for 15 days).",
+  "rollbackNotes": "Integration user writes this field through ShipmentService.assignTrackingNumber; disable the carrier sync before rolling back."
+}

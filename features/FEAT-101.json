@@ -1,0 +1,33 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-101",
+  "title": "Shipment priority",
+  "description": "Logistics users can flag a shipment as High, Medium or Low priority.",
+  "owner": "team-logistics",
+  "dependsOn": [],
+  "components": [
+    {
+      "type": "CustomField",
+      "name": "Shipment__c.Priority__c",
+      "file": "force-app/main/default/objects/Shipment__c/fields/Priority__c.field-meta.xml",
+      "action": "created",
+      "changes": "New restricted picklist (High, Medium default, Low)."
+    },
+    {
+      "type": "Layout",
+      "name": "Shipment__c-Shipment Layout",
+      "file": "force-app/main/default/layouts/Shipment__c-Shipment Layout.layout-meta.xml",
+      "action": "modified",
+      "changes": "Added Priority__c (behavior Edit) to the left column of the 'Information' section, directly after Status__c."
+    },
+    {
+      "type": "PermissionSet",
+      "name": "Shipment_User",
+      "file": "force-app/main/default/permissionsets/Shipment_User.permissionset-meta.xml",
+      "action": "modified",
+      "changes": "Added fieldPermissions for Shipment__c.Priority__c (readable and editable)."
+    }
+  ],
+  "dataImpact": "Rolling back deletes Priority__c and every value stored in it (recoverable from the recycle bin for 15 days).",
+  "rollbackNotes": "None."
+}
