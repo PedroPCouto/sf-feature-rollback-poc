@@ -6,4 +6,12 @@ public with sharing class ShipmentService {
         }
         update shipments;
     }
+
+    public static Decimal totalWeightKg(Set<Id> shipmentIds) {
+        Decimal total = 0;
+        for (Shipment__c shipment : [SELECT Weight_Kg__c FROM Shipment__c WHERE Id IN :shipmentIds]) {
+            total += shipment.Weight_Kg__c == null ? 0 : shipment.Weight_Kg__c;
+        }
+        return total;
+    }
 }
