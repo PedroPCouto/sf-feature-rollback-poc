@@ -1,4 +1,4 @@
 {
-  "id": "2026.12.R1",
-  "description": "December release: shipment priority, tracking number, SLA."
+  "id": "2026.12.R2",
+  "description": "Demo release: ten shipment features to show clean, dependent and shared-file rollbacks."
 }
