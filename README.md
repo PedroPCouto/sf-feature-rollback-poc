@@ -70,6 +70,10 @@ Each AI result is compared against the "ground truth": the same release built wi
 
 Ground truth note: a feature branch that merged the release to resolve conflicts (FEAT-103 here) contains other features' code, so build ground truth from the release's squash commits, not from feature-branch tips.
 
+## Demo
+
+Release 2026.12.R2 (ten overlapping features) is set up for showing the three kinds of rollback. See [docs/DEMO.md](docs/DEMO.md).
+
 ## Setup
 
 | What | Where |
