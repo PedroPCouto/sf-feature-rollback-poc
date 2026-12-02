@@ -1,0 +1,32 @@
+{
+  "$schema": "./feature-summary.schema.json",
+  "id": "FEAT-208",
+  "title": "Shipment insurance flag",
+  "description": "Users can mark a shipment as insured.",
+  "owner": "team-logistics",
+  "dependsOn": [],
+  "components": [
+    {
+      "type": "CustomField",
+      "name": "Shipment__c.Insured__c",
+      "file": "force-app/main/default/objects/Shipment__c/fields/Insured__c.field-meta.xml",
+      "action": "created"
+    },
+    {
+      "type": "Layout",
+      "name": "Shipment__c-Shipment Layout",
+      "file": "force-app/main/default/layouts/Shipment__c-Shipment Layout.layout-meta.xml",
+      "action": "modified",
+      "changes": "Added Insured__c (Edit) to the right column of 'Information', directly after Express__c."
+    },
+    {
+      "type": "PermissionSet",
+      "name": "Shipment_User",
+      "file": "force-app/main/default/permissionsets/Shipment_User.permissionset-meta.xml",
+      "action": "modified",
+      "changes": "Added fieldPermissions for Shipment__c.Insured__c (readable, editable)."
+    }
+  ],
+  "dataImpact": "Rolling back deletes Insured__c and its values (recycle bin for 15 days).",
+  "rollbackNotes": "None."
+}
