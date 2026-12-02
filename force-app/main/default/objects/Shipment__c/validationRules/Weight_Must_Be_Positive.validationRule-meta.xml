@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Weight_Must_Be_Positive</fullName>
+    <active>true</active>
+    <description>A shipment weight, when filled in, must be greater than zero.</description>
+    <errorConditionFormula>NOT(ISBLANK(Weight_Kg__c)) &amp;&amp; Weight_Kg__c &lt;= 0</errorConditionFormula>
+    <errorDisplayField>Weight_Kg__c</errorDisplayField>
+    <errorMessage>Weight must be greater than zero.</errorMessage>
+</ValidationRule>
